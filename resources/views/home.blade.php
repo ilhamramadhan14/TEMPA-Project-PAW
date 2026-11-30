@@ -30,16 +30,16 @@
 
             <div class="nav-actions">
                 @auth
-                    <span style="font-size: 13.5px; font-weight: 700; color: #3b2a8f;">
-                        Halo, {{ explode(' ', Auth::user()->name)[0] }}
-                    </span>
+                    <a href="/profil" title="Lihat & Edit Profil" style="font-size: 13.5px; font-weight: 700; color: #3b2a8f; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; transition: background 0.2s;" onmouseover="this.style.background='#edebfb'" onmouseout="this.style.background='transparent'">
+                        <span>👤</span> Halo, {{ explode(' ', Auth::user()->name)[0] }}
+                    </a>
                     <form action="{{ route('logout') }}" method="POST" style="display: inline;">
                         @csrf
                         <button type="submit" style="background: none; border: 1.5px solid #d9d2f7; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #b91c1c; cursor: pointer;">
                             Keluar
                         </button>
                     </form>
-                    <a href="/finding-partner/create" class="btn-primary-pill">+ Buat Finding Partner</a>
+                    <a href="{{ route('findings.create') }}" class="btn-primary-pill">+ Buat Finding Partner</a>
                 @else
                     <a href="/login" class="btn-login-nav">Masuk</a>
                     <a href="/login" class="btn-primary-pill">+ Buat Finding Partner</a>
@@ -74,7 +74,7 @@
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                             Cari Tim di Temukan Partner
                         </a>
-                        <a href="/finding-partner/create" class="btn-hero-secondary">
+                        <a href="{{route('findings.create')}}" class="btn-hero-secondary">
                             + Buat Finding Partner
                         </a>
                     </div>

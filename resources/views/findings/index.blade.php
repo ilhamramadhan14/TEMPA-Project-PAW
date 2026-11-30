@@ -134,8 +134,8 @@
                     </div>
 
                     <div class="card-actions">
-                        <a href="#" class="btn-outline">Lihat Detail</a>
-                        <a href="#" class="btn-solid">Ajukan Diri</a>
+                        <a href="{{ route('findings.show', $item->id) }}" class="btn-outline">Lihat Detail</a>
+                        <a href="{{ route('findings.show', $item->id) }}" class="btn-solid">Ajukan Diri</a>
                     </div>
                 </article>
             @empty

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FindingController;
+use App\Http\Controllers\ApplicationController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -29,4 +30,12 @@ Route::get('/finding-partner', [FindingController::class, 'index'])->name('findi
 Route::middleware('auth')->group(function () {
     Route::get('/buat-finding-partner', [FindingController::class, 'create'])->name('findings.create');
     Route::post('/buat-finding-partner', [FindingController::class, 'store'])->name('findings.store');
+});
+
+Route::get('/finding-partner/{id}', [FindingController::class, 'show'])->name('findings.show');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/buat-finding-partner', [FindingController::class, 'create'])->name('findings.create');
+    Route::post('/buat-finding-partner', [FindingController::class, 'store'])->name('findings.store');
+    Route::post('/finding-partner/{id}/apply', [ApplicationController::class, 'store'])->name('applications.store');
 });

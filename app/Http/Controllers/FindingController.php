@@ -84,4 +84,14 @@ class FindingController extends Controller
 
         return redirect()->route('findings.index')->with('success', $pesan);
     }
+
+    public function show($id)
+    {
+        $finding = Finding::with(['user', 'applications.user'])->findOrFail($id);
+        $sudahMelamar = Auth::check()
+            ? $finding->applications->where('user_id', Auth::id())->isNotEmpty()
+            : false;
+
+        return view('findings.show', compact('finding', 'sudahMelamar'));
+    }
 }
