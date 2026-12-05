@@ -133,27 +133,41 @@
     <div class="glow-top-left"></div>
     <div class="glow-bottom-right"></div>
 
-    <header class="tempa-navbar">
-        <div class="tempa-nav-inner">
-            <a href="{{ route('home') }}" class="tempa-brand">
-                <span class="tempa-logo-badge">T</span>
-                <span>TEMPA</span>
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="{{ route('home') }}" class="brand">
+                <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="28" height="28" rx="7" fill="url(#tempaGrad)"/>
+                    <path d="M8 9.5H20V12.5H15.6V20H12.4V12.5H8V9.5Z" fill="white"/>
+                    <defs>
+                        <linearGradient id="tempaGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#9333EA"/>
+                            <stop offset="1" stop-color="#4F3FD1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span style="font-family:'Raleway',sans-serif;font-weight:800;font-size:18px;color:#4f3fd1;letter-spacing:3.4px;">TEMPA</span>
             </a>
+
             <nav class="nav-links">
                 <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
                 <a href="{{ route('findings.index') }}" class="{{ request()->routeIs('findings.index') || request()->routeIs('findings.show') ? 'active' : '' }}">Temukan Partner</a>
                 <a href="{{ route('dashboard.tim') }}" class="{{ request()->routeIs('dashboard.tim') ? 'active' : '' }}">Dashboard Tim</a>
                 <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.index') ? 'active' : '' }}">Chat</a>
             </nav>
-            <div class="tempa-nav-actions">
-                <a href="{{ route('profil.edit') }}" title="Profil Saya" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none;margin-right:10px;">
-                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+
+            <div class="nav-actions">
+                <a href="{{ route('profil.edit') }}" class="user-greeting" title="Profil Keahlian" style="text-decoration:none;">
+                    Halo, {{ Auth::user()->name }}
                 </a>
-                <a href="{{ route('findings.create') }}" class="btn-nav-primary">+ Buat Finding Partner</a>
+                <a href="{{ route('findings.create') }}" class="btn-primary">+ Buat Finding Partner</a>
+                <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                    @csrf
+                    <button type="submit" class="btn-logout">Keluar</button>
+                </form>
             </div>
         </div>
     </header>
-
     <main class="tempa-container" style="max-width: 1160px; margin: 34px auto 64px; padding: 0 20px;">
         <span style="display:inline-block;background:#ede9fe;color:#5b21b6;font-size:11px;font-weight:700;letter-spacing:0.06em;padding:5px 12px;border-radius:8px;">CHAT SELEKSI</span>
         <h1 style="font-family:'Raleway',sans-serif;font-size:32px;font-weight:800;color:#111827;margin:10px 0 4px;">
