@@ -24,7 +24,7 @@
             </nav>
             <div class="nav-actions">
                 @auth
-                    <a href="{{ route('profil.edit') }}" class="user-greeting" style="text-decoration:none;">👤 Halo, {{ explode(' ', Auth::user()->name)[0] }}</a>
+                    <a href="/profil" class="user-greeting" style="text-decoration:none;">👤 Halo, {{ explode(' ', Auth::user()->name)[0] }}</a>
                     <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                         @csrf
                         <button type="submit" class="btn-logout">Keluar</button>
@@ -59,8 +59,7 @@
             $persenFormasi = min(100, round(($finding->anggota_terkumpul / $totalAnggota) * 100));
             $sisaHari = max(0, (int) \Carbon\Carbon::now()->diffInDays($finding->tenggat_pengajuan, false));
             $leaderName = $finding->user->name ?? 'Mahasiswa UB';
-            $leaderInitial = strtoupper(substr($leaderName, 0, 1));
-            $openRole = collect($finding->keterampilan)->first(fn($r) => ($r['status'] ?? 'Dibutuhkan') !== 'Terpenuhi');
+            $leaderInitial = mb_strtoupper(mb_substr($leaderName, 0, 1));
         @endphp
 
         <div class="detail-layout">
@@ -79,7 +78,7 @@
                         <div>
                             <div class="leader-name">{{ $leaderName }}</div>
                             <div class="leader-sub">
-                                Ketua tim • {{ $finding->user->program_studi ?? 'Teknologi Informasi' }}
+                                Ketua tim • {{ $finding->user->program_studi ?? 'Mahasiswa UB' }}
                             </div>
                         </div>
                     </div>
@@ -152,47 +151,52 @@
 
                     @guest
                         <a href="{{ route('login') }}" class="btn-gradient-full">Ajukan Diri</a>
-                        <a href="{{ route('chat.index', ['finding_id' => $finding->id]) }}" class="btn-outline-full">💬 Tanya Ketua Tim</a>
+                        <a href="{{ route('login') }}" class="btn-outline-full">💬 Tanya Ketua Tim</a>
                     @else
                         @if ($finding->user_id === Auth::id())
                             <a href="{{ route('dashboard.tim') }}" class="btn-gradient-full">Kelola Tim di Dashboard</a>
-                        @elseif ($sudahMelamar)
+                        @elseif ($lamaranSaya)
                             <div class="alert-success" style="margin-bottom: 10px; font-size: 12px;">
                                 Pengajuan dirimu sudah terkirim ke ketua tim.
                             </div>
-                            <a href="{{ route('chat.index', ['finding_id' => $finding->id]) }}" class="btn-outline-full">💬 Tanya Ketua Tim</a>
-                        @elseif ($finding->status !== 'published')
+                            <a href="{{ route('chat.index', ['application_id' => $lamaranSaya->id]) }}" class="btn-outline-full">💬 Buka Chat dengan Ketua Tim</a>
+                        @elseif (! $finding->masihBisaDilamar())
                             <div class="alert-error" style="margin-bottom: 0; font-size: 12px;">
-                                Lowongan ini sudah ditutup.
+                                Lowongan ini sudah ditutup, melewati tenggat, atau kuotanya sudah penuh.
                             </div>
                         @else
                             <button type="button" onclick="toggleApplyForm()" class="btn-gradient-full" id="btnShowApply">
                                 Ajukan Diri
                             </button>
-                            <a href="{{ route('chat.index', ['finding_id' => $finding->id]) }}" class="btn-outline-full">💬 Tanya Ketua Tim</a>
 
                             <form action="{{ route('applications.store', $finding->id) }}" method="POST" id="applyFormBox" style="display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid #ece8fb;">
                                 @csrf
                                 <div class="form-group" style="margin-bottom: 12px;">
                                     <label style="font-size: 12px;">Pilih Peran yang Dilamar</label>
                                     <select name="role_dilamar" required style="padding: 9px 12px; font-size: 12.5px;">
-                                        @foreach ($finding->keterampilan as $role)
-                                            @if (($role['status'] ?? 'Dibutuhkan') !== 'Terpenuhi')
-                                                <option value="{{ $role['nama'] }}">{{ $role['nama'] }}</option>
-                                            @endif
+                                        @foreach ($finding->peranTerbuka() as $namaPeran)
+                                            <option value="{{ $namaPeran }}" @selected(old('role_dilamar') === $namaPeran)>{{ $namaPeran }}</option>
                                         @endforeach
                                     </select>
                                 </div>
 
                                 <div class="form-group" style="margin-bottom: 12px;">
                                     <label style="font-size: 12px;">Pesan Singkat & Pengalaman</label>
-                                    <textarea name="pesan_motivasi" rows="3" required placeholder="Ceritakan singkat skill atau pengalamanmu..." style="padding: 9px 12px; font-size: 12.5px;"></textarea>
+                                    <textarea name="pesan_motivasi" rows="3" required placeholder="Ceritakan singkat skill atau pengalamanmu..." style="padding: 9px 12px; font-size: 12.5px;">{{ old('pesan_motivasi') }}</textarea>
                                 </div>
 
                                 <div class="form-group" style="margin-bottom: 12px;">
                                     <label style="font-size: 12px;">Link Portofolio / GitHub (Opsional)</label>
-                                    <input type="url" name="portofolio_link" placeholder="https://github.com/..." style="padding: 9px 12px; font-size: 12.5px;">
+                                    <input type="url" name="portofolio_link" value="{{ old('portofolio_link') }}" placeholder="https://github.com/..." style="padding: 9px 12px; font-size: 12.5px;">
                                 </div>
+
+                                @if ($errors->any())
+                                    <div class="alert-error" style="margin-bottom: 12px; font-size: 12px;">
+                                        @foreach ($errors->all() as $pesanError)
+                                            <div>{{ $pesanError }}</div>
+                                        @endforeach
+                                    </div>
+                                @endif
 
                                 <button type="submit" class="btn-gradient-full" style="margin-bottom: 0;">Kirim Pengajuan</button>
                             </form>
@@ -204,19 +208,40 @@
                     </p>
                 </div>
 
-                <div class="side-card">
-                    <div class="preview-header" style="margin-bottom: 10px;">KECOCOKAN DENGAN PROFILMU</div>
-                    <div class="match-score-row">
-                        <span class="match-percent">85%</span>
-                        <span class="match-label">cocok untuk peran {{ $openRole['nama'] ?? 'Anggota Tim' }}</span>
+                @guest
+                    <div class="side-card">
+                        <div class="preview-header" style="margin-bottom: 10px;">KECOCOKAN DENGAN PROFILMU</div>
+                        <p class="side-helper-text" style="margin: 0;">
+                            <a href="{{ route('login') }}">Masuk</a> untuk melihat seberapa cocok keterampilanmu dengan tim ini.
+                        </p>
                     </div>
+                @else
+                    @if ($kecocokan)
+                        <div class="side-card">
+                            <div class="preview-header" style="margin-bottom: 10px;">KECOCOKAN DENGAN PROFILMU</div>
 
-                    <div class="match-chips">
-                        <span class="chip-match-ok">{{ $openRole['nama'] ?? 'Keahlian Inti' }}</span>
-                        <span class="chip-match-ok">{{ $finding->kategori }}</span>
-                        <span class="chip-match-gap">Belum ada: Sinkronisasi Tim</span>
-                    </div>
-                </div>
+                            @if (empty(Auth::user()->keterampilan))
+                                <p class="side-helper-text" style="margin: 0;">
+                                    Lengkapi keterampilan di <a href="{{ route('profil.edit') }}">profilmu</a> untuk melihat skor kecocokan.
+                                </p>
+                            @else
+                                <div class="match-score-row">
+                                    <span class="match-percent">{{ $kecocokan['skor'] }}%</span>
+                                    <span class="match-label">cocok dengan peran yang dibutuhkan tim</span>
+                                </div>
+
+                                <div class="match-chips">
+                                    @foreach ($kecocokan['cocok'] as $namaPeran)
+                                        <span class="chip-match-ok">{{ $namaPeran }}</span>
+                                    @endforeach
+                                    @foreach ($kecocokan['belum'] as $namaPeran)
+                                        <span class="chip-match-gap">Belum ada: {{ $namaPeran }}</span>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+                @endguest
 
                 <div class="side-card">
                     <div class="preview-header" style="margin-bottom: 14px;">ALUR SETELAH MENGAJUKAN</div>
@@ -239,8 +264,16 @@
     <script>
         function toggleApplyForm() {
             const box = document.getElementById('applyFormBox');
+            if (!box) return;
             box.style.display = box.style.display === 'none' ? 'block' : 'none';
         }
+
+        @if ($errors->any())
+            document.addEventListener('DOMContentLoaded', function () {
+                const box = document.getElementById('applyFormBox');
+                if (box) box.style.display = 'block';
+            });
+        @endif
     </script>
     <script src="{{ asset('js/animations.js') }}" defer></script>
 </body>
