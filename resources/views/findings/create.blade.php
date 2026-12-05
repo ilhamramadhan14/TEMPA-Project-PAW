@@ -16,10 +16,10 @@
                 <img src="{{ asset('images/logo.png') }}" alt="Logo TEMPA" style="height: 30px;">
             </a>
             <nav class="nav-links">
-                <a href="/">Beranda</a>
-                <a href="{{ route('findings.index') }}" class="active">Temukan Partner</a>
-                <a href="#">Dashboard Tim</a>
-                <a href="#">Chat</a>
+                <a href="{{ route('home') }}">Beranda</a>
+                <a href="{{ route('findings.index') }}">Temukan Partner</a>
+                <a href="{{ route('dashboard.tim') }}">Dashboard Tim</a>
+                <a href="{{ route('chat.index') }}">Chat</a>
             </nav>
             <div class="nav-actions">
                 @auth
