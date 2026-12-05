@@ -130,16 +130,7 @@
     <header class="navbar">
         <div class="navbar-inner">
             <a href="{{ route('home') }}" class="brand">
-                <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="28" height="28" rx="7" fill="url(#tempaGrad)"/>
-                    <path d="M8 9.5H20V12.5H15.6V20H12.4V12.5H8V9.5Z" fill="white"/>
-                    <defs>
-                        <linearGradient id="tempaGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#9333EA"/>
-                            <stop offset="1" stop-color="#4F3FD1"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
+            <img src="{{ asset('public/images/logo.png') }}" alt="Logo TEMPA" style="height: 28px; width: auto;">
                 <span style="font-family:'Raleway',sans-serif;font-weight:800;font-size:18px;color:#4f3fd1;letter-spacing:3.4px;">TEMPA</span>
             </a>
 

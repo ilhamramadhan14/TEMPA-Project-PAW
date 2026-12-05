@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('portofolio_link')->nullable();
             $table->enum('status', ['pending', 'accepted', 'rejected'])->default('pending');
             $table->timestamps();
-        });
+        }); 
     }
 
     public function down(): void

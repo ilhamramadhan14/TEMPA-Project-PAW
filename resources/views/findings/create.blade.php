@@ -23,8 +23,10 @@
             </nav>
             <div class="nav-actions">
                 @auth
-                    <span class="user-greeting">Halo, {{ Auth::user()->name }}</span>
-                    <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                <a href="{{ route('profil.edit') }}" class="user-greeting" title="Buka Profil Keahlian" style="text-decoration: none;">
+                    Halo, {{ Auth::user()->name }}
+                </a>                    
+                <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                         @csrf
                         <button type="submit" class="btn-logout">Keluar</button>
                     </form>
