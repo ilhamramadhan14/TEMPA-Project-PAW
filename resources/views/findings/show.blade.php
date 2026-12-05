@@ -15,7 +15,7 @@
             <a href="/" class="brand">
                 <img src="{{ asset('images/logo.png') }}" alt="Logo TEMPA" style="height: 30px;">
             </a>
-            <nav class="tempa-nav-links">
+            <nav class="nav-links">
                 <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
                 <a href="{{ route('findings.index') }}" class="{{ request()->routeIs('findings.index') || request()->routeIs('findings.show') ? 'active' : '' }}">Temukan Partner</a>
                 <a href="{{ route('dashboard.tim') }}" class="{{ request()->routeIs('dashboard.tim') ? 'active' : '' }}">Dashboard Tim</a>

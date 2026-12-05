@@ -22,10 +22,10 @@
         </a>
 
             <nav class="nav-links">
-                <a href="/" class="nav-link active">Beranda</a>
-                <a href="/finding-partner" class="nav-link">Temukan Partner</a>
-                <a href="/dashboard" class="nav-link">Dashboard Tim</a>
-                <a href="/chat" class="nav-link">Chat</a>
+                <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
+                <a href="{{ route('findings.index') }}" class="{{ request()->routeIs('findings.index') || request()->routeIs('findings.show') ? 'active' : '' }}">Temukan Partner</a>
+                <a href="{{ route('dashboard.tim') }}" class="{{ request()->routeIs('dashboard.tim') ? 'active' : '' }}">Dashboard Tim</a>
+                <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.index') ? 'active' : '' }}">Chat</a>
             </nav>
 
             <div class="nav-actions">
