@@ -21,13 +21,13 @@
             <img src="{{ asset('images/logo.png') }}" alt="Logo TEMPA" style="height: 32px; width: auto;">
         </a>
 
-            <nav class="nav-links">
-                <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
-                <a href="{{ route('findings.index') }}" class="{{ request()->routeIs('findings.index') || request()->routeIs('findings.show') ? 'active' : '' }}">Temukan Partner</a>
-                <a href="{{ route('dashboard.tim') }}" class="{{ request()->routeIs('dashboard.tim') ? 'active' : '' }}">Dashboard Tim</a>
-                <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.index') ? 'active' : '' }}">Chat</a>
-            </nav>
-
+        <nav class="nav-links">
+            <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
+            <a href="{{ route('findings.index') }}" class="nav-link {{ request()->routeIs('findings.index') || request()->routeIs('findings.show') ? 'active' : '' }}">Temukan Partner</a>
+            <a href="{{ route('dashboard.tim') }}" class="nav-link {{ request()->routeIs('dashboard.tim') ? 'active' : '' }}">Dashboard Tim</a>
+            <a href="{{ route('chat.index') }}" class="nav-link {{ request()->routeIs('chat.index') ? 'active' : '' }}">Chat</a>
+        </nav>
+        
             <div class="nav-actions">
                 @auth
                     <a href="/profil" title="Lihat & Edit Profil" style="font-size: 13.5px; font-weight: 700; color: #3b2a8f; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; transition: background 0.2s;" onmouseover="this.style.background='#edebfb'" onmouseout="this.style.background='transparent'">
