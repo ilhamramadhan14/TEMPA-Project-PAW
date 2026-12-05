@@ -134,9 +134,10 @@
                 <span>TEMPA</span>
             </a>
             <nav class="tempa-nav-links">
-                <a href="{{ route('home') }}">Beranda</a>
-                <a href="{{ route('findings.index') }}">Temukan Partner</a>
-                <a href="{{ route('dashboard.tim') }}" class="active">Dashboard Tim</a>
+                <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
+                <a href="{{ route('findings.index') }}" class="{{ request()->routeIs('findings.index') || request()->routeIs('findings.show') ? 'active' : '' }}">Temukan Partner</a>
+                <a href="{{ route('dashboard.tim') }}" class="{{ request()->routeIs('dashboard.tim') ? 'active' : '' }}">Dashboard Tim</a>
+                <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.index') ? 'active' : '' }}">Chat</a>
             </nav>
             <div class="tempa-nav-actions">
                 <a href="{{ route('profil.edit') }}" title="Profil Saya" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none;margin-right:10px;">
@@ -189,7 +190,6 @@
             </div>
         </div>
 
-        {{-- Navigasi Tab --}}
         <div class="tab-bar">
             <a href="{{ route('dashboard.tim', ['tab' => 'lamaran']) }}" class="tab-btn {{ $tabAktif === 'lamaran' ? 'active' : '' }}">
                 Lamaran Saya ({{ $lamaranSaya->count() }})
