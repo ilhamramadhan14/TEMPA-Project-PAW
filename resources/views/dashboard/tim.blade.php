@@ -130,7 +130,7 @@
     <header class="navbar">
         <div class="navbar-inner">
             <a href="{{ route('home') }}" class="brand">
-            <img src="{{ asset('public/images/logo.png') }}" alt="Logo TEMPA" style="height: 28px; width: auto;">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo TEMPA" style="height: 28px; width: auto;">
                 <span style="font-family:'Raleway',sans-serif;font-weight:800;font-size:18px;color:#4f3fd1;letter-spacing:3.4px;">TEMPA</span>
             </a>
 
