@@ -39,3 +39,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/buat-finding-partner', [FindingController::class, 'store'])->name('findings.store');
     Route::post('/finding-partner/{id}/apply', [ApplicationController::class, 'store'])->name('applications.store');
 });
+
+Route::get('/profil', [ProfileController::class, 'edit'])->name('profil.edit');
+Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
+
+Route::get('/dashboard-tim', [ApplicationController::class, 'dashboard'])->name('dashboard.tim');
+Route::patch('/applications/{id}/status', [ApplicationController::class, 'updateStatus'])->name('applications.updateStatus');
+
+Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
+Route::post('/chat/{applicationId}', [ChatController::class, 'store'])->name('chat.store');
