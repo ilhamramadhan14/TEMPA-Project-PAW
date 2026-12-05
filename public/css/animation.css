@@ -1,0 +1,103 @@
+/* Transisi halaman */
+body {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.page-loaded {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+body.page-leaving {
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+}
+
+/* Animasi muncul saat di-scroll */
+.reveal-item {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+
+.reveal-item.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Hover kartu dan tombol */
+.finding-card,
+.stat-card,
+.problem-card,
+.how-card,
+.how-card-full,
+.app-card,
+.card-glass,
+.chat-panel,
+.preview-card,
+.skillgap-card {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.28s ease;
+}
+
+.finding-card:hover,
+.stat-card:hover,
+.problem-card:hover,
+.how-card:hover,
+.app-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 44px rgba(79, 63, 209, 0.12);
+    border-color: #d8cff7;
+}
+
+.btn-primary,
+.btn-primary-pill,
+.btn-hero-primary,
+.btn-gradient-full,
+.btn-solid,
+.btn-primary-tempa {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.2s ease,
+                opacity 0.2s ease;
+}
+
+.btn-primary:hover,
+.btn-primary-pill:hover,
+.btn-hero-primary:hover,
+.btn-gradient-full:hover,
+.btn-solid:hover,
+.btn-primary-tempa:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(79, 63, 209, 0.3);
+}
+
+.btn-primary:active,
+.btn-primary-pill:active,
+.btn-hero-primary:active,
+.btn-gradient-full:active,
+.btn-solid:active {
+    transform: scale(0.97);
+}
+
+/* Efek bayangan navbar saat scroll */
+.navbar.scrolled {
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 10px 30px rgba(79, 63, 209, 0.07);
+}
+
+/* Aksesibilitas reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    body,
+    .reveal-item {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}

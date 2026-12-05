@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TEMPA - Platform Pencari Partner Kompetisi Mahasiswa</title>
     <link rel="stylesheet" href="{{ asset('css/home.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/animations.css') }}">
 </head>
 <body>
 
@@ -27,7 +28,7 @@
             <a href="{{ route('dashboard.tim') }}" class="nav-link {{ request()->routeIs('dashboard.tim') ? 'active' : '' }}">Dashboard Tim</a>
             <a href="{{ route('chat.index') }}" class="nav-link {{ request()->routeIs('chat.index') ? 'active' : '' }}">Chat</a>
         </nav>
-        
+
             <div class="nav-actions">
                 @auth
                     <a href="/profil" title="Lihat & Edit Profil" style="font-size: 13.5px; font-weight: 700; color: #3b2a8f; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; transition: background 0.2s;" onmouseover="this.style.background='#edebfb'" onmouseout="this.style.background='transparent'">

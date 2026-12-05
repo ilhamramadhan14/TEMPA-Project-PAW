@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $finding->judul_tim }} - TEMPA</title>
     <link rel="stylesheet" href="/css/findings.css">
+    <link rel="stylesheet" href="{{ asset('css/animations.css') }}">
 </head>
 <body>
     <div class="glow glow-hero-tr"></div>
@@ -239,6 +240,8 @@
             const box = document.getElementById('applyFormBox');
             box.style.display = box.style.display === 'none' ? 'block' : 'none';
         }
+
+    <script src="{{ asset('js/animations.js') }}" defer></script>
     </script>
 </body>
 </html>

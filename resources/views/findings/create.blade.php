@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Buat Finding Partner - TEMPA</title>
     <link rel="stylesheet" href="{{ asset('css/findings.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/animations.css') }}">
 </head>
 <body>
     <div class="glow glow-hero-tr"></div>
@@ -192,6 +193,8 @@
             document.getElementById('customSkillInput').value = '';
             updateSkillsPreview();
         });
+        
+        <script src="{{ asset('js/animations.js') }}" defer></script>
     </script>
 </body>
 </html>

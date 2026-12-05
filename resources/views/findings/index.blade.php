@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Temukan Partner - TEMPA</title>
     <link rel="stylesheet" href="/css/findings.css">
+    <link rel="stylesheet" href="{{ asset('css/animations.css') }}">
 </head>
 <body>
     <div class="glow glow-hero-tr"></div>
@@ -150,5 +151,7 @@
         <span class="footer-brand">TEMPA</span>
         <span class="footer-tagline">Temukan Partner. Wujudkan Prestasi.</span>
     </footer>
+
+    <script src="{{ asset('js/animations.js') }}" defer></script>
 </body>
 </html>
