@@ -12,8 +12,6 @@ class ChatController extends Controller
     public function index(Request $request)
     {
         $penggunaId = Auth::id();
-
-        // Ambil semua pengajuan di mana pengguna berperan sebagai Ketua Tim atau Pelamar
         $daftarPercakapan = Application::with(['finding.user', 'user', 'messages.sender'])
             ->where(function ($query) use ($penggunaId) {
                 $query->where('user_id', $penggunaId)
@@ -38,34 +36,9 @@ class ChatController extends Controller
                 ->where('is_read', false)
                 ->update(['is_read' => true]);
 
-            // Hitung skor kecocokan pelamar terhadap kebutuhan peran lowongan
-            $skillPelamar = collect($percakapanAktif->user->keterampilan ?? [])
-                ->map(fn($s) => strtolower(trim($s)))
-                ->toArray();
-
-            $dibutuhkan = collect($percakapanAktif->finding->keterampilan ?? [])
-                ->where('status', 'Dibutuhkan');
-
-            if ($dibutuhkan->isEmpty()) {
-                $dibutuhkan = collect($percakapanAktif->finding->keterampilan ?? []);
-            }
-
-            $total = max(1, $dibutuhkan->count());
-            $cocok = 0;
-
-            foreach ($dibutuhkan as $item) {
-                $namaRole = strtolower(trim($item['nama'] ?? ''));
-                foreach ($skillPelamar as $skill) {
-                    if ($skill !== '' && (str_contains($namaRole, $skill) || str_contains($skill, $namaRole))) {
-                        $cocok++;
-                        break;
-                    }
-                }
-            }
-
-            $skorKecocokan = count($skillPelamar) > 0
-                ? (int) round(($cocok / $total) * 100)
-                : 0;
+            // Skor kecocokan pelamar terhadap kebutuhan peran lowongan (logika dipakai bersama dengan dashboard)
+            $skorKecocokan = $percakapanAktif->finding
+                ->analisisKecocokan($percakapanAktif->user->keterampilan)['skor'];
         }
 
         return view('chat.index', compact(

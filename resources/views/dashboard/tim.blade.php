@@ -168,6 +168,12 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div style="margin-top:18px;padding:13px 18px;border-radius:14px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13.5px;font-weight:500;">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-label">Lamaran Aktif</div>

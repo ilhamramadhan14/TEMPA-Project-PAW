@@ -6,12 +6,19 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
     public function register(Request $request)
     {
+
+        $email = $request->input('email');
+        if (is_string($email)) {
+            $request->merge(['email' => Str::lower(trim($email))]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -36,7 +43,7 @@ class AuthController extends Controller
             'password.numbers' => 'Kata sandi wajib mengandung setidaknya 1 angka.',
         ]);
 
-        $user = User::create([
+        User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'fakultas' => $validated['fakultas'],
@@ -47,7 +54,7 @@ class AuthController extends Controller
 
         return redirect('/login')->with('success', 'Akun berhasil dibuat! Silakan masuk menggunakan email dan kata sandi kamu.');
     }
-    
+
     public function login(Request $request)
     {
         $credentials = $request->validate([

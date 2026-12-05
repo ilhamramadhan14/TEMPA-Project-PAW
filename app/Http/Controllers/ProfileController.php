@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
@@ -11,20 +12,8 @@ class ProfileController extends Controller
     {
         $pengguna = Auth::user();
 
-        $daftarKeterampilan = [
-            'Machine Learning', 'Computer Vision', 'PyTorch', 'TensorFlow',
-            'OpenCV', 'YOLOv8', 'FastAPI', 'Python', 'UI/UX Design',
-            'Flutter', 'Pitching', 'Penulisan Ilmiah', 'Fullstack Dev',
-            'Backend Developer', 'Frontend Developer', 'Data Science',
-            'Business Analyst', 'Desain Grafis',
-        ];
-
-        $daftarMinat = [
-            'Kompetisi Teknologi',
-            'Kompetisi Bisnis',
-            'Lomba Karya Tulis',
-            'Desain',
-        ];
+        $daftarKeterampilan = config('tempa.keterampilan');
+        $daftarMinat = config('tempa.kategori');
 
         $lamaranAktif = $pengguna->applications()->whereIn('status', ['pending', 'accepted'])->count();
         $timDiikuti = $pengguna->applications()->where('status', 'accepted')->count()
@@ -46,16 +35,18 @@ class ProfileController extends Controller
         $tervalidasi = $request->validate([
             'name' => 'required|string|max:255',
             'program_studi' => 'nullable|string|max:120',
-            'angkatan' => 'nullable|string|max:10',
+            // Kolom users.angkatan bertipe YEAR, jadi harus tepat 4 digit.
+            'angkatan' => 'nullable|digits:4',
             'bio' => 'nullable|string|max:500',
             'keterampilan' => 'nullable|array',
-            'keterampilan.*' => 'string|max:80',
+            'keterampilan.*' => ['string', 'max:80', Rule::in(config('tempa.keterampilan'))],
             'minat_kompetisi' => 'nullable|array',
-            'minat_kompetisi.*' => 'string|max:80',
+            'minat_kompetisi.*' => ['string', 'max:80', Rule::in(config('tempa.kategori'))],
             'portofolio_url' => 'nullable|url|max:255',
             'github_url' => 'nullable|url|max:255',
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
+            'angkatan.digits' => 'Angkatan harus berupa 4 digit tahun (contoh: 2025).',
             'portofolio_url.url' => 'Format alamat portofolio harus berupa tautan valid (diawali https://).',
             'github_url.url' => 'Format alamat GitHub harus berupa tautan valid (diawali https://).',
         ]);

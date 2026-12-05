@@ -248,7 +248,7 @@
                 <div class="form-row-2">
                     <div class="field-group">
                         <label class="field-label" for="angkatan">Angkatan</label>
-                        <input type="text" id="angkatan" name="angkatan" class="field-input" placeholder="Contoh: 2025" value="{{ old('angkatan', $pengguna->angkatan) }}">
+                        <input type="text" id="angkatan" name="angkatan" class="field-input" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Contoh: 2025" value="{{ old('angkatan', $pengguna->angkatan) }}">
                     </div>
                     <div></div>
                 </div>

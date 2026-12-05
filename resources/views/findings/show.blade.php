@@ -24,7 +24,7 @@
             </nav>
             <div class="nav-actions">
                 @auth
-                    <a href="/profil" class="user-greeting" style="text-decoration:none;">👤 Halo, {{ explode(' ', Auth::user()->name)[0] }}</a>
+                    <a href="{{ route('profil.edit') }}" class="user-greeting" style="text-decoration:none;">👤 Halo, {{ explode(' ', Auth::user()->name)[0] }}</a>
                     <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                         @csrf
                         <button type="submit" class="btn-logout">Keluar</button>
@@ -152,14 +152,15 @@
 
                     @guest
                         <a href="{{ route('login') }}" class="btn-gradient-full">Ajukan Diri</a>
-                        <a href="{{ route('login') }}" class="btn-outline-full">💬 Tanya Ketua Tim</a>
+                        <a href="{{ route('chat.index', ['finding_id' => $finding->id]) }}" class="btn-outline-full">💬 Tanya Ketua Tim</a>
                     @else
                         @if ($finding->user_id === Auth::id())
-                            <a href="#" class="btn-gradient-full">Kelola Tim di Dashboard</a>
+                            <a href="{{ route('dashboard.tim') }}" class="btn-gradient-full">Kelola Tim di Dashboard</a>
                         @elseif ($sudahMelamar)
                             <div class="alert-success" style="margin-bottom: 10px; font-size: 12px;">
                                 Pengajuan dirimu sudah terkirim ke ketua tim.
                             </div>
+                            <a href="{{ route('chat.index', ['finding_id' => $finding->id]) }}" class="btn-outline-full">💬 Tanya Ketua Tim</a>
                         @elseif ($finding->status !== 'published')
                             <div class="alert-error" style="margin-bottom: 0; font-size: 12px;">
                                 Lowongan ini sudah ditutup.
@@ -168,7 +169,7 @@
                             <button type="button" onclick="toggleApplyForm()" class="btn-gradient-full" id="btnShowApply">
                                 Ajukan Diri
                             </button>
-                            <a href="#" class="btn-outline-full">💬 Tanya Ketua Tim</a>
+                            <a href="{{ route('chat.index', ['finding_id' => $finding->id]) }}" class="btn-outline-full">💬 Tanya Ketua Tim</a>
 
                             <form action="{{ route('applications.store', $finding->id) }}" method="POST" id="applyFormBox" style="display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid #ece8fb;">
                                 @csrf
@@ -240,8 +241,7 @@
             const box = document.getElementById('applyFormBox');
             box.style.display = box.style.display === 'none' ? 'block' : 'none';
         }
-
-    <script src="{{ asset('js/animations.js') }}" defer></script>
     </script>
+    <script src="{{ asset('js/animations.js') }}" defer></script>
 </body>
 </html>

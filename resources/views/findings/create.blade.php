@@ -26,7 +26,7 @@
                 @auth
                 <a href="{{ route('profil.edit') }}" class="user-greeting" title="Buka Profil Keahlian" style="text-decoration: none;">
                     Halo, {{ Auth::user()->name }}
-                </a>                    
+                </a>
                 <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                         @csrf
                         <button type="submit" class="btn-logout">Keluar</button>
@@ -66,10 +66,9 @@
                     <div class="form-group">
                         <label>Kategori</label>
                         <select name="kategori" id="inputKategori">
-                            <option value="Kompetisi Teknologi">Kompetisi Teknologi</option>
-                            <option value="Kompetisi Bisnis">Kompetisi Bisnis</option>
-                            <option value="Lomba Karya Tulis">Lomba Karya Tulis</option>
-                            <option value="Desain">Desain</option>
+                            @foreach (config('tempa.kategori') as $kategori)
+                                <option value="{{ $kategori }}" @selected(old('kategori') === $kategori)>{{ $kategori }}</option>
+                            @endforeach
                         </select>
                     </div>
                 </div>
@@ -83,14 +82,14 @@
                     <div class="form-group">
                         <label>Tahap ide</label>
                         <select name="tahap_ide" id="inputTahap">
-                            <option value="Ide">Ide</option>
-                            <option value="Prototipe">Prototipe</option>
-                            <option value="MVP / Produk">MVP / Produk</option>
+                            @foreach (config('tempa.tahap_ide') as $tahap)
+                                <option value="{{ $tahap }}" @selected(old('tahap_ide') === $tahap)>{{ $tahap }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Anggota dibutuhkan</label>
-                        <input type="number" name="anggota_dibutuhkan" min="1" max="10" value="{{ old('anggota_dibutuhkan', 1) }}" required>
+                        <label>Total anggota tim (termasuk kamu)</label>
+                        <input type="number" name="anggota_dibutuhkan" min="2" max="10" value="{{ old('anggota_dibutuhkan', 2) }}" required>
                     </div>
                     <div class="form-group">
                         <label>Tenggat pengajuan</label>
@@ -105,18 +104,20 @@
                     </div>
                     <div class="skill-pills" id="skillContainer">
                         @php
-                            $skills = ['Machine Learning', 'Computer Vision', 'UI/UX Design', 'Frontend', 'Backend', 'Flutter', 'Data Science', 'Business Analyst', 'Pitching', 'Penulisan Ilmiah', 'Desain Grafis'];
+                            // Skill dari daftar baku + skill custom yang sempat dipilih sebelum validasi gagal.
+                            $skillTersimpan = array_values(array_filter((array) old('keterampilan', []), 'is_string'));
+                            $semuaSkill = array_values(array_unique(array_merge(config('tempa.keterampilan'), $skillTersimpan)));
                         @endphp
-                        @foreach ($skills as $skill)
+                        @foreach ($semuaSkill as $skill)
                             <label class="skill-checkbox">
-                                <input type="checkbox" name="keterampilan[]" value="{{ $skill }}" class="skill-input">
+                                <input type="checkbox" name="keterampilan[]" value="{{ $skill }}" class="skill-input" @checked(in_array($skill, $skillTersimpan, true))>
                                 <span>{{ $skill }}</span>
                             </label>
                         @endforeach
                     </div>
 
                     <div class="custom-skill-box">
-                        <input type="text" id="customSkillInput" placeholder="Masukkan skill lain yang belum tersedia...">
+                        <input type="text" id="customSkillInput" maxlength="80" placeholder="Masukkan skill lain yang belum tersedia...">
                         <button type="button" id="addCustomSkillBtn" class="btn-add-skill">+ Tambah</button>
                     </div>
                 </div>
@@ -137,7 +138,7 @@
                     <div class="preview-header">PRATINJAU LOWONGAN</div>
                     <div class="card-tags">
                         <span class="tag tag-purple" id="prevKompetisi">Nama kompetisi</span>
-                        <span class="tag tag-blue" id="prevKategori">Kompetisi Teknologi</span>
+                        <span class="tag tag-blue" id="prevKategori">{{ config('tempa.kategori')[0] }}</span>
                     </div>
                     <h3 class="preview-title" id="prevJudul">Judul tim atau ide kamu</h3>
                     <div class="roles-label">KETERAMPILAN YANG DICARI</div>
@@ -152,49 +153,89 @@
     </main>
 
     <script>
-        const inputKompetisi = document.getElementById('inputKompetisi');
-        const inputKategori = document.getElementById('inputKategori');
-        const inputJudul = document.getElementById('inputJudul');
-        const inputDeskripsi = document.getElementById('inputDeskripsi');
+        (function () {
+            const $ = (id) => document.getElementById(id);
 
-        inputKompetisi.addEventListener('input', () => {
-            document.getElementById('prevKompetisi').textContent = inputKompetisi.value || 'Nama kompetisi';
-        });
-        inputKategori.addEventListener('change', () => {
-            document.getElementById('prevKategori').textContent = inputKategori.value;
-        });
-        inputJudul.addEventListener('input', () => {
-            document.getElementById('prevJudul').textContent = inputJudul.value || 'Judul tim atau ide kamu';
-        });
-        inputDeskripsi.addEventListener('input', () => {
-            document.getElementById('prevDeskripsi').textContent = inputDeskripsi.value || 'Calon anggota akan melihat peran, tenggat, dan tombol Ajukan Diri.';
-        });
+            const inputKompetisi = $('inputKompetisi');
+            const inputKategori = $('inputKategori');
+            const inputJudul = $('inputJudul');
+            const inputDeskripsi = $('inputDeskripsi');
+            const skillContainer = $('skillContainer');
+            const prevSkills = $('prevSkills');
+            const customSkillInput = $('customSkillInput');
 
-        function updateSkillsPreview() {
-            const checked = Array.from(document.querySelectorAll('.skill-input:checked')).map(el => el.value);
-            document.getElementById('skillCount').textContent = checked.length + ' dipilih';
-            const prevSkills = document.getElementById('prevSkills');
-            if (checked.length === 0) {
-                prevSkills.innerHTML = '<span class="tag tag-amber">Belum ada skill dipilih</span>';
-            } else {
-                prevSkills.innerHTML = checked.map(s => `<span class="tag tag-amber">${s}</span>`).join('');
+            function updateTextPreview() {
+                $('prevKompetisi').textContent = inputKompetisi.value || 'Nama kompetisi';
+                $('prevKategori').textContent = inputKategori.value;
+                $('prevJudul').textContent = inputJudul.value || 'Judul tim atau ide kamu';
+                $('prevDeskripsi').textContent = inputDeskripsi.value || 'Calon anggota akan melihat peran, tenggat, dan tombol Ajukan Diri.';
             }
-        }
 
-        document.getElementById('skillContainer').addEventListener('change', updateSkillsPreview);
+            function updateSkillsPreview() {
+                const checked = Array.from(document.querySelectorAll('.skill-input:checked')).map((el) => el.value);
+                $('skillCount').textContent = checked.length + ' dipilih';
 
-        document.getElementById('addCustomSkillBtn').addEventListener('click', () => {
-            const val = document.getElementById('customSkillInput').value.trim();
-            if (!val) return;
-            const label = document.createElement('label');
-            label.className = 'skill-checkbox';
-            label.innerHTML = `<input type="checkbox" name="keterampilan[]" value="${val}" class="skill-input" checked><span>${val}</span>`;
-            document.getElementById('skillContainer').appendChild(label);
-            document.getElementById('customSkillInput').value = '';
+                prevSkills.replaceChildren();
+                const labels = checked.length ? checked : ['Belum ada skill dipilih'];
+                labels.forEach((teks) => {
+                    const span = document.createElement('span');
+                    span.className = 'tag tag-amber';
+                    span.textContent = teks; // textContent: aman dari injeksi HTML
+                    prevSkills.appendChild(span);
+                });
+            }
+
+            function addCustomSkill() {
+                const val = customSkillInput.value.trim().slice(0, 80);
+                if (!val) return;
+
+                // Jika skill sudah ada (tanpa membedakan huruf besar/kecil), cukup centang saja.
+                const sudahAda = Array.from(document.querySelectorAll('.skill-input'))
+                    .find((el) => el.value.toLowerCase() === val.toLowerCase());
+
+                if (sudahAda) {
+                    sudahAda.checked = true;
+                } else {
+                    const label = document.createElement('label');
+                    label.className = 'skill-checkbox';
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.name = 'keterampilan[]';
+                    checkbox.value = val;
+                    checkbox.className = 'skill-input';
+                    checkbox.checked = true;
+
+                    const teks = document.createElement('span');
+                    teks.textContent = val;
+
+                    label.appendChild(checkbox);
+                    label.appendChild(teks);
+                    skillContainer.appendChild(label);
+                }
+
+                customSkillInput.value = '';
+                updateSkillsPreview();
+            }
+
+            inputKompetisi.addEventListener('input', updateTextPreview);
+            inputKategori.addEventListener('change', updateTextPreview);
+            inputJudul.addEventListener('input', updateTextPreview);
+            inputDeskripsi.addEventListener('input', updateTextPreview);
+            skillContainer.addEventListener('change', updateSkillsPreview);
+            $('addCustomSkillBtn').addEventListener('click', addCustomSkill);
+
+            customSkillInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    addCustomSkill();
+                }
+            });
+
+            updateTextPreview();
             updateSkillsPreview();
-        });
-        
-        <script src="{{ asset('js/animations.js') }}" defer></script>
+        })();
     </script>
+    <script src="{{ asset('js/animations.js') }}" defer></script>
 </body>
 </html>

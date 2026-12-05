@@ -19,8 +19,8 @@ Route::get('/signup', function () {
     return view('login', ['tab' => 'daftar']);
 })->name('signup');
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/finding-partner', [FindingController::class, 'index'])->name('findings.index');

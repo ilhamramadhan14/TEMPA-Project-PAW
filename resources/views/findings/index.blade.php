@@ -50,13 +50,13 @@
         <form action="{{ route('findings.index') }}" method="GET" class="filter-section">
             <div class="search-box">
                 <span class="search-icon">🔍</span>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kompetisi atau keahlian (misal: Gemastik, Flutter, Data Science)">
+                <input type="text" name="search" value="{{ is_string(request('search')) ? request('search') : '' }}" placeholder="Cari kompetisi atau keahlian (misal: Gemastik, Flutter, Data Science)">
                 <button type="submit" class="btn-search">Cari</button>
             </div>
 
             <div class="category-chips">
                 @php
-                    $categories = ['Semua', 'Kompetisi Teknologi', 'Kompetisi Bisnis', 'Lomba Karya Tulis', 'Desain'];
+                    $categories = array_merge(['Semua'], config('tempa.kategori'));
                     $activeCat = request('kategori', 'Semua');
                 @endphp
                 @foreach ($categories as $cat)
@@ -71,7 +71,7 @@
                     <label>Keterampilan</label>
                     <select name="keterampilan" onchange="this.form.submit()">
                         <option value="Semua">Semua</option>
-                        @foreach (['UI/UX Design', 'Fullstack Dev', 'Machine Learning Engineer', 'Mobile Dev (Flutter)', 'Backend Developer', 'Pitching & Presentasi', 'Business Analyst', 'Desain Grafis', 'Analis Data', 'Penulis Ilmiah', 'Visual Designer', 'UX Researcher', 'Front-end Developer', 'Data Scientist', 'Data Engineer'] as $skill)
+                        @foreach (config('tempa.keterampilan') as $skill)
                             <option value="{{ $skill }}" {{ request('keterampilan') === $skill ? 'selected' : '' }}>{{ $skill }}</option>
                         @endforeach
                     </select>
@@ -81,7 +81,7 @@
                     <label>Tahap ide</label>
                     <select name="tahap_ide" onchange="this.form.submit()">
                         <option value="Semua">Semua</option>
-                        @foreach (['Ide', 'Prototipe', 'MVP / Produk'] as $tahap)
+                        @foreach (config('tempa.tahap_ide') as $tahap)
                             <option value="{{ $tahap }}" {{ request('tahap_ide') === $tahap ? 'selected' : '' }}>{{ $tahap }}</option>
                         @endforeach
                     </select>

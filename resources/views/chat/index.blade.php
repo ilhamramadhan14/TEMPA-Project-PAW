@@ -171,6 +171,12 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div style="margin-top:14px;padding:12px 16px;border-radius:14px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px;">
+                {{ session('error') }}
+            </div>
+        @endif
+
         @if ($percakapanAktif)
             @php
                 $adalahKetua = $percakapanAktif->finding->user_id === Auth::id();
